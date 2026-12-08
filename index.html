@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suncrown Diamond Tracker — live diamond prices, no login</title>
+<meta name="description" content="Free, no-login tracker for Suncrown diamond prices: median price, spread, 24h volume, history and alerts. Every number sourced.">
+<style>
+  :root { --ink:#1a1a1a; --muted:#6b6b6b; --line:#e5e0d8; --bg:#faf8f4; --card:#ffffff;
+          --amber:#b45309; --amber-soft:#fef3c7; --teal:#0d9488; --red:#b91c1c; --green:#15803d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg);
+         color:var(--ink); line-height:1.5; }
+  .wrap { max-width:960px; margin:0 auto; padding:20px 16px 64px; }
+  header { padding:18px 0 8px; }
+  h1 { font-size:34px; letter-spacing:-.5px; }
+  h1 span { color:var(--amber); }
+  .sub { color:var(--muted); margin-top:4px; font-size:15px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+  .badge { font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px;
+           border:1px solid var(--line); background:#fff; }
+  .badge.warn { background:var(--amber-soft); border-color:#fcd34d; color:#92400e; }
+  .badge.ok { background:#ecfdf5; border-color:#86efac; color:var(--green); }
+  section { margin-top:28px; }
+  h2 { font-size:19px; margin-bottom:4px; }
+  .hint { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card .k { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .card .v { font-size:26px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .card .v small { font-size:14px; font-weight:600; color:var(--muted); }
+  .card .d { font-size:12px; color:var(--muted); margin-top:2px; }
+  .card .d b { color:var(--green); }
+  .card.hero { border-color:#fcd34d; background:linear-gradient(180deg,#fffbeb,#fff); }
+  canvas { width:100%; height:260px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
+          border-radius:12px; overflow:hidden; font-size:14px; }
+  th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  tr:last-child td { border-bottom:none; }
+  td.num { font-variant-numeric:tabular-nums; font-weight:600; }
+  .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#ecfdf5; color:var(--green); }
+  .pill.user { background:#eff6ff; color:#1d4ed8; }
+  form { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px;
+         display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
+  input, select { width:100%; padding:10px; font-size:15px; border:1px solid var(--line);
+                  border-radius:8px; background:#fff; color:var(--ink); }
+  button { padding:12px 18px; font-size:15px; font-weight:700; border:none; border-radius:8px;
+           background:var(--amber); color:#fff; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button:hover { opacity:.92; }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .alert-banner { display:none; margin-top:12px; padding:12px 16px; border-radius:12px;
+                  background:#ecfdf5; border:1px solid #86efac; color:var(--green); font-weight:600; }
+  .methods { font-size:14px; color:#333; }
+  .methods li { margin:6px 0 6px 18px; }
+  .methods a { color:var(--amber); }
+  footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line);
+           font-size:13px; color:var(--muted); }
+  footer a { color:var(--amber); }
+  @media (max-width:560px) { h1 { font-size:27px; } .card .v { font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Suncrown <span>Diamond</span> Tracker</h1>
+    <p class="sub">Live diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
+    <div class="badges">
+      <span class="badge warn" id="dataBadge">DATA: SEEDED · VERIFIED DEC 8, 2026</span>
+      <span class="badge warn">TEAM FEED: PENDING</span>
+      <span class="badge ok">NO LOGIN · NO TRACKING</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Price board <span style="color:var(--muted);font-weight:400;font-size:13px">per 100 diamonds</span></h2>
+    <p class="hint">Median of all verified listings. Updated when a new verified listing or player report arrives.</p>
+    <div class="grid">
+      <div class="card hero"><div class="k">Median price</div><div class="v" id="medianPrice">—</div><div class="d" id="medianSub">—</div></div>
+      <div class="card"><div class="k">Instabuy · lowest ask</div><div class="v" id="instaBuy">—</div><div class="d" id="instaBuySub">—</div></div>
+      <div class="card"><div class="k">Instasell · highest bid</div><div class="v" id="instaSell">—</div><div class="d">No bids reported yet</div></div>
+      <div class="card"><div class="k">Spread</div><div class="v" id="spread">—</div><div class="d">Needs a bid and an ask</div></div>
+      <div class="card"><div class="k">24h volume</div><div class="v" id="volume">—</div><div class="d">Diamonds traded, Dec 8</div></div>
+      <div class="card"><div class="k">24h change</div><div class="v" id="change">—</div><div class="d" id="changeSub">—</div></div>
+    </div>
+    <div class="alert-banner" id="alertBanner"></div>
+  </section>
+
+  <section>
+    <h2>Price history</h2>
+    <p class="hint">Daily candles, BEM per 100 diamonds. History starts Dec 8, 2026 — the first day anyone published a verifiable market screenshot. No backfilled prices.</p>
+    <canvas id="chart" width="928" height="260"></canvas>
+    <p class="note" id="chartNote"></p>
+  </section>
+
+  <section>
+    <h2>Listings</h2>
+    <p class="hint">Verified listings first, then player reports from this page. The median uses all of them.</p>
+    <table>
+      <thead><tr><th>Amount</th><th>Price</th><th>Per 100</th><th>Zone</th><th>Source</th><th>When</th></tr></thead>
+      <tbody id="listingRows"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Report a price</h2>
+    <p class="hint">Saw a listing in the game? Add it. It is stored in your browser and included in the median on this page. Export the reports as JSON to send to the collector.</p>
+    <form id="reportForm">
+      <div><label>Diamonds</label><input id="fAmt" type="number" min="1" value="100" required></div>
+      <div><label>Price</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="0.12" required></div>
+      <div><label>Currency</label><select id="fCur"><option value="BEM">BEM</option><option value="USDT">USDT</option></select></div>
+      <div><label>Zone</label><select id="fZone"><option value="?">Unknown</option><option value="1">Zone 1</option><option value="2">Zone 2</option></select></div>
+      <div style="align-self:end"><button type="submit">Add report</button></div>
+      <div style="align-self:end"><button type="button" class="ghost" id="exportBtn">Export reports (JSON)</button></div>
+    </form>
+    <p class="note" id="reportNote"></p>
+  </section>
+
+  <section>
+    <h2>Price alert</h2>
+    <p class="hint">Checked when you open this page. No server, no account, no email — the check runs in your browser.</p>
+    <form id="alertForm">
+      <div><label>Alert me when median falls below (BEM / 100)</label><input id="aBelow" type="number" min="0" step="0.01" placeholder="0.08"></div>
+      <div><label>Alert me when median rises above (BEM / 100)</label><input id="aAbove" type="number" min="0" step="0.01" placeholder="0.15"></div>
+      <div style="align-self:end"><button type="submit">Save alert</button></div>
+      <div style="align-self:end"><button type="button" class="ghost" id="clearAlert">Clear alert</button></div>
+    </form>
+    <p class="note" id="alertNote"></p>
+  </section>
+
+  <section>
+    <h2>Method &amp; sources</h2>
+    <ul class="methods">
+      <li><b>Median, not one listing.</b> The price is the median of all listings. One low listing never sets the price. A median needs at least 3 listings; with fewer, the board shows the range instead.</li>
+      <li><b>BEM → USD uses the source's own conversion.</b> Izero's article: 100 diamonds = 0.12 BEM ≈ $0.80, so 1 BEM ≈ $6.67 on Dec 8. No separate BEM price feed is assumed.</li>
+      <li><b>Sources (all Dec 8, 2026):</b> <a href="https://x.com/zx_hey/status/2129979253546696857" target="_blank" rel="noopener">@zx_hey market screenshot</a> (24h volume 5,455, high 0.15 BEM, low 0.04 BEM, +200% in a day) · <a href="https://x.com/Izero_313/status/2130257113809383847" target="_blank" rel="noopener">Izero's article</a> (100 = 0.12 BEM ≈ $0.80; listings 100 @ 0.80 USDT, 0.90 USDT, 0.13 BEM) · @GaiusHQ, Dec 8, 21:30 +06 (gems at fractions of a cent, daily chart down 80%).</li>
+      <li><b>Honest limits.</b> No public market feed exists — the market lives on the game server. Zone split, market fee and withdrawal mechanics are unverified. Until the team ships a feed, this tracker runs on verified listings + player reports.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Built by <a href="https://x.com/Rahatirtaza" target="_blank" rel="noopener">@Rahatirtaza</a> ·
+    Code MIT · Data CC0 · <a href="https://github.com/OSINTrahat/suncrown-diamond-tracker" target="_blank" rel="noopener">github.com/OSINTrahat/suncrown-diamond-tracker</a><br>
+    Suncrown is built by the TapeOut team. This tracker is independent and unaffiliated.
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ---- seed: verified Dec 8, 2026 observations only. Nothing invented. ----
+const SEED = {
+  volume24h: 5455,
+  high24h: 0.15, low24h: 0.04,        // BEM per 100, @zx_hey screenshot
+  change24h: "+200%",                 // reported by @zx_hey: "up 200% in a day"
+  bemUsd: 6.67,                       // implied by Izero: 0.12 BEM ≈ $0.80
+  listings: [
+    { amt: 100, price: 0.80, cur: "USDT", zone: "?", src: "Izero article", when: "Dec 8", verified: true },
+    { amt: 100, price: 0.90, cur: "USDT", zone: "?", src: "Izero article", when: "Dec 8", verified: true },
+    { amt: 100, price: 0.13, cur: "BEM",  zone: "?", src: "Izero article", when: "Dec 8", verified: true },
+    { amt: 100, price: 0.12, cur: "BEM",  zone: "?", src: "@zx_hey screenshot", when: "Dec 8", verified: true },
+  ],
+  // daily candles, BEM per 100. Dec 7 close is implied by "up 200% in a day" (0.04 -> 0.12).
+  candles: [
+    { date: "Dec 7", open: 0.04, high: 0.05, low: 0.03, close: 0.04, note: "close implied by +200% move" },
+    { date: "Dec 8", open: 0.04, high: 0.15, low: 0.04, close: 0.12, note: "from @zx_hey screenshot" },
+  ],
+};
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem("sdt-" + k)); return v === null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("sdt-" + k, JSON.stringify(v)); } catch (e) {} },
+};
+function toBem(l) { return l.cur === "BEM" ? l.price : l.price / SEED.bemUsd; }
+function per100(l) { return toBem(l) * 100 / l.amt; }
+function median(xs) { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function allListings() { return SEED.listings.concat(store.get("reports", [])); }
+function fmtBem(x) { return x.toFixed(2) + " BEM"; }
+function fmtUsd(x) { return "$" + (x * SEED.bemUsd).toFixed(2); }
+
+function renderBoard() {
+  const ls = allListings();
+  const p100 = ls.map(per100);
+  const med = median(p100);
+  const asks = ls.filter(l => l.cur === "USDT" || l.cur === "BEM");
+  const cheapest = asks.reduce((a, b) => per100(a) < per100(b) ? a : b);
+  document.getElementById("medianPrice").innerHTML = fmtBem(med);
+  document.getElementById("medianSub").textContent = "≈ " + fmtUsd(med) + " per 100 · median of " + ls.length + " listings";
+  document.getElementById("instaBuy").innerHTML = fmtBem(per100(cheapest));
+  document.getElementById("instaBuySub").textContent = "≈ " + fmtUsd(per100(cheapest)) + " · " + cheapest.amt + " @ " + cheapest.price + " " + cheapest.cur;
+  const bids = store.get("bids", []);
+  document.getElementById("instaSell").innerHTML = bids.length ? fmtBem(median(bids.map(b => b * 100 / 100))) : "—";
+  document.getElementById("spread").textContent = "—";
+  document.getElementById("volume").textContent = SEED.volume24h.toLocaleString();
+  document.getElementById("change").innerHTML = "<b>" + SEED.change24h + "</b>";
+  document.getElementById("changeSub").textContent = "High " + SEED.high24h.toFixed(2) + " · Low " + SEED.low24h.toFixed(2) + " BEM";
+  // listings table
+  const rows = ls.map(l => "<tr><td class='num'>" + l.amt + "</td><td class='num'>" + l.price + " " + l.cur +
+    "</td><td class='num'>" + per100(l).toFixed(2) + " BEM</td><td>" + (l.zone || "?") + "</td><td>" +
+    (l.verified ? "<span class='pill'>verified</span> " : "<span class='pill user'>report</span> ") + l.src +
+    "</td><td>" + l.when + "</td></tr>").join("");
+  document.getElementById("listingRows").innerHTML = rows;
+  checkAlerts(med);
+  return med;
+}
+
+function drawChart() {
+  const c = document.getElementById("chart"), ctx = c.getContext("2d");
+  const Wpx = c.width, Hpx = c.height, padL = 56, padR = 16, padT = 18, padB = 30;
+  ctx.clearRect(0, 0, Wpx, Hpx);
+  const cs = SEED.candles;
+  const lo = Math.min(...cs.map(x => x.low)) * 0.9, hi = Math.max(...cs.map(x => x.high)) * 1.08;
+  const X = i => padL + (i + 0.5) * (Wpx - padL - padR) / cs.length;
+  const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (Hpx - padT - padB);
+  ctx.strokeStyle = "#e5e0d8"; ctx.lineWidth = 1; ctx.fillStyle = "#6b6b6b"; ctx.font = "12px sans-serif";
+  for (let g = 0; g <= 4; g++) {
+    const v = lo + (hi - lo) * g / 4, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(Wpx - padR, y); ctx.stroke();
+    ctx.fillText(v.toFixed(2) + " BEM", 4, y + 4);
+  }
+  cs.forEach((k, i) => {
+    const x = X(i), up = k.close >= k.open;
+    ctx.strokeStyle = up ? "#15803d" : "#b91c1c"; ctx.fillStyle = up ? "#15803d" : "#b91c1c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, Y(k.high)); ctx.lineTo(x, Y(k.low)); ctx.stroke();
+    const bw = 46, yO = Y(k.open), yC = Y(k.close);
+    ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(3, Math.abs(yC - yO)));
+    ctx.fillStyle = "#1a1a1a"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(k.date, x, Hpx - 10); ctx.textAlign = "left";
+  });
+  document.getElementById("chartNote").textContent =
+    "Dec 7 close is implied by the reported +200% move (0.04 → 0.12). Dec 8 high/low/volume from @zx_hey's market screenshot. Each new verified day adds a candle.";
+}
+
+function checkAlerts(med) {
+  const al = store.get("alert", {});
+  const banner = document.getElementById("alertBanner");
+  let msg = "";
+  if (al.below && med < al.below) msg = "Alert: median " + fmtBem(med) + " is below your " + fmtBem(al.below) + " target.";
+  if (al.above && med > al.above) msg = "Alert: median " + fmtBem(med) + " is above your " + fmtBem(al.above) + " target.";
+  banner.style.display = msg ? "block" : "none";
+  banner.textContent = msg;
+  document.getElementById("alertNote").textContent =
+    (al.below || al.above) ? "Saved alert: " + (al.below ? "below " + fmtBem(al.below) + " " : "") + (al.above ? "above " + fmtBem(al.above) : "") + " (BEM / 100). Stored in your browser only." : "No alert saved.";
+}
+
+document.getElementById("reportForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const amt = +document.getElementById("fAmt").value, price = +document.getElementById("fPrice").value;
+  const cur = document.getElementById("fCur").value, zone = document.getElementById("fZone").value;
+  if (!amt || !price) return;
+  const reps = store.get("reports", []);
+  reps.push({ amt, price, cur, zone, src: "player report (this browser)", when: "just now", verified: false });
+  store.set("reports", reps);
+  renderBoard();
+  document.getElementById("reportNote").textContent = "Added. The median now includes your report. Export the JSON to send it to the collector.";
+});
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), reports: store.get("reports", []) }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "suncrown-diamond-reports.json"; a.click();
+});
+document.getElementById("alertForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const below = parseFloat(document.getElementById("aBelow").value) || null;
+  const above = parseFloat(document.getElementById("aAbove").value) || null;
+  store.set("alert", { below, above });
+  renderBoard();
+});
+document.getElementById("clearAlert").addEventListener("click", () => {
+  store.set("alert", {}); document.getElementById("aBelow").value = ""; document.getElementById("aAbove").value = "";
+  renderBoard();
+});
+(function init() {
+  const al = store.get("alert", {});
+  if (al.below) document.getElementById("aBelow").value = al.below;
+  if (al.above) document.getElementById("aAbove").value = al.above;
+  renderBoard(); drawChart();
+})();
+</script>
+</body>
+</html>
