@@ -17,7 +17,7 @@ jobs:
         env:
           SUNCOWN_COOKIE: ${{ secrets.SUNCOWN_COOKIE }}
           SUNCOWN_ZONE: ${{ secrets.SUNCOWN_ZONE }}
-          POLL_SECONDS: "60"
+          POLL_SECONDS: "10"
           LOOP_SECONDS: "270"
         run: node collector/collector.mjs
       - name: Commit snapshot

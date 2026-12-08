@@ -17,15 +17,15 @@ every 60 seconds. Nothing else.
 
 ## How often it polls
 
-Every **60 seconds**, and it writes a new snapshot only when the price
-actually moves. The market trades about once per 2.5 minutes, so 60s catches
-every trade; 1-second polling would read the same price ~150 times between
-trades and make 86,400 calls a day from one session — that trips rate limits
-and risks the account. GitHub Actions also cannot run faster than every 5
-minutes, so the workflow runs every 5 minutes and loops the collector at
-60-second intervals inside the run. Set `POLL_SECONDS` to change the
-interval (minimum 5). The page updates the instant the market moves — that
-is effectively live.
+Every **10 seconds**, and it writes a new snapshot only when the price
+actually moves. The market trades about once per 2.5 minutes, so 10s catches
+every trade the instant it happens. The page itself re-fetches the snapshot
+every 30 seconds while open, so an open tab updates without reload.
+The remaining lag is GitHub Pages rebuilding after each snapshot commit
+(about a minute) — polling faster than 10 seconds cannot make the page
+update any sooner, it only adds calls and ban risk. 1-second polling would
+make 86,400 calls a day from one session and trip rate limits. Set
+`POLL_SECONDS` to change the interval (minimum 5).
 
 ## Running it
 

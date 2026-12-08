@@ -289,16 +289,24 @@ document.getElementById("clearAlert").addEventListener("click", () => {
   renderBoard(); drawChart();
   // Live layer: if a collector snapshot exists (data/latest.json), use it.
   // No snapshot -> the verified Dec 8 seed stays. Never invents a price.
-  fetch("data/latest.json", { cache: "no-store" }).then(r => {
-    if (!r.ok) return null; return r.json();
-  }).then(snap => {
-    if (!snap || !snap.lastTrade) return;
-    Object.assign(SEED, snap);
-    const badge = document.getElementById("dataBadge");
-    badge.textContent = "LIVE · UPDATED " + (snap.updatedAt || "just now");
-    badge.className = "badge ok";
-    renderBoard(); drawChart();
-  }).catch(() => {});
+  // Re-fetches every 30s while the page is open, so an open tab updates
+  // without reload.
+  let lastLiveAt = "";
+  function loadLive() {
+    fetch("data/latest.json", { cache: "no-store" }).then(r => {
+      if (!r.ok) return null; return r.json();
+    }).then(snap => {
+      if (!snap || !snap.lastTrade || snap.updatedAt === lastLiveAt) return;
+      lastLiveAt = snap.updatedAt;
+      Object.assign(SEED, snap);
+      const badge = document.getElementById("dataBadge");
+      badge.textContent = "LIVE · UPDATED " + (snap.updatedAt || "just now");
+      badge.className = "badge ok";
+      renderBoard(); drawChart();
+    }).catch(() => {});
+  }
+  loadLive();
+  setInterval(loadLive, 30000);
 })();
 </script>
 </body>
