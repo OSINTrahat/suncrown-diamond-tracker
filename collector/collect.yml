@@ -13,10 +13,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Poll market
+      - name: Poll market (60s loop inside the 5-minute window)
         env:
           SUNCOWN_COOKIE: ${{ secrets.SUNCOWN_COOKIE }}
           SUNCOWN_ZONE: ${{ secrets.SUNCOWN_ZONE }}
+          POLL_SECONDS: "60"
+          LOOP_SECONDS: "270"
         run: node collector/collector.mjs
       - name: Commit snapshot
         run: |
