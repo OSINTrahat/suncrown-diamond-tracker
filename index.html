@@ -68,7 +68,7 @@
     <h1>Suncrown <span>Diamond</span> Tracker</h1>
     <p class="sub">Live diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
     <div class="badges">
-      <span class="badge warn" id="dataBadge">DATA: SEEDED · VERIFIED DEC 8, 2026</span>
+      <span class="badge warn" id="dataBadge">DATA: SEEDED · UPDATED DEC 8, 21:30 +06</span>
       <span class="badge warn">TEAM FEED: PENDING</span>
       <span class="badge ok">NO LOGIN · NO TRACKING</span>
     </div>
@@ -79,6 +79,7 @@
     <p class="hint">Median of all verified listings. Updated when a new verified listing or player report arrives.</p>
     <div class="grid">
       <div class="card hero"><div class="k">Median price</div><div class="v" id="medianPrice">—</div><div class="d" id="medianSub">—</div></div>
+      <div class="card hero"><div class="k">Last trade</div><div class="v" id="lastTrade">—</div><div class="d" id="lastTradeSub">—</div></div>
       <div class="card"><div class="k">Instabuy · lowest ask</div><div class="v" id="instaBuy">—</div><div class="d" id="instaBuySub">—</div></div>
       <div class="card"><div class="k">Instasell · highest bid</div><div class="v" id="instaSell">—</div><div class="d">No bids reported yet</div></div>
       <div class="card"><div class="k">Spread</div><div class="v" id="spread">—</div><div class="d">Needs a bid and an ask</div></div>
@@ -135,7 +136,9 @@
     <ul class="methods">
       <li><b>Median, not one listing.</b> The price is the median of all listings. One low listing never sets the price. A median needs at least 3 listings; with fewer, the board shows the range instead.</li>
       <li><b>BEM → USD uses the source's own conversion.</b> Izero's article: 100 diamonds = 0.12 BEM ≈ $0.80, so 1 BEM ≈ $6.67 on Dec 8. No separate BEM price feed is assumed.</li>
-      <li><b>Sources (all Dec 8, 2026):</b> <a href="https://x.com/zx_hey/status/2129979253546696857" target="_blank" rel="noopener">@zx_hey market screenshot</a> (24h volume 5,455, high 0.15 BEM, low 0.04 BEM, +200% in a day) · <a href="https://x.com/Izero_313/status/2130257113809383847" target="_blank" rel="noopener">Izero's article</a> (100 = 0.12 BEM ≈ $0.80; listings 100 @ 0.80 USDT, 0.90 USDT, 0.13 BEM) · @GaiusHQ, Dec 8, 21:30 +06 (gems at fractions of a cent, daily chart down 80%).</li>
+      <li><b>Sources (all Dec 8, 2026):</b> <a href="https://x.com/zx_hey/status/2129979253546696857" target="_blank" rel="noopener">@zx_hey market screenshot</a> (morning: 24h volume 5,455, high 0.15 BEM, low 0.04 BEM, +200% in a day) · <a href="https://x.com/GaiusHQ/status/2130324052455698650" target="_blank" rel="noopener">@GaiusHQ, 21:30 +06</a> (last 0.03139 BEM / 0.1988 USDT, −79.67%, volume 44,469 BEM view / 86,659 USDT view, high 0.18, low 0.01462; whole market ≈ $87) · <a href="https://x.com/Izero_313/status/2130257113809383847" target="_blank" rel="noopener">Izero's article</a> (100 = 0.12 BEM ≈ $0.80; listings 100 @ 0.80 USDT, 0.90 USDT, 0.13 BEM).</li>
+      <li><b>Withdrawal (verified Dec 8, 21:30):</b> min 10 USDT or 1 BEM, 12% fee, manual review up to 24h. The market itself is tiny — the whole player market came to about $87.</li>
+      <li><b>Conflicts preserved, not smoothed.</b> The game's BEM and USDT views show different 24h volumes (44,469 vs 86,659). One USDT candle shows a 179 high that matches nothing else — treated as an outlier, not used. The morning read was +200%, the day ended −80%.</li>
       <li><b>Honest limits.</b> No public market feed exists — the market lives on the game server. Zone split, market fee and withdrawal mechanics are unverified. Until the team ships a feed, this tracker runs on verified listings + player reports.</li>
     </ul>
   </section>
@@ -151,9 +154,14 @@
 "use strict";
 // ---- seed: verified Dec 8, 2026 observations only. Nothing invented. ----
 const SEED = {
-  volume24h: 5455,
-  high24h: 0.15, low24h: 0.04,        // BEM per 100, @zx_hey screenshot
-  change24h: "+200%",                 // reported by @zx_hey: "up 200% in a day"
+  // Dec 8, 21:30 +06 — @GaiusHQ pulled the live Market panel (the day's last reading).
+  lastTrade: { bem: 0.03139, usdt: 0.1988, when: "Dec 8, 21:30 +06", src: "@GaiusHQ" },
+  volumeBem: 44469, volumeUsdt: 86659, // the game's BEM and USDT views disagree — both shown
+  high24h: 0.18, low24h: 0.01462,       // BEM per 100, @GaiusHQ 21:30 screenshot
+  change24h: "-79.67%",                // BEM view; the morning read was +200% — the day crashed
+  changeNote: "was +200% in the morning",
+  withdrawal: "min 10 USDT or 1 BEM, 12% fee, manual review up to 24h",
+  marketTotal: "≈ $87",                // whole player market, @GaiusHQ
   bemUsd: 6.67,                       // implied by Izero: 0.12 BEM ≈ $0.80
   listings: [
     { amt: 100, price: 0.80, cur: "USDT", zone: "?", src: "Izero article", when: "Dec 8", verified: true },
@@ -161,10 +169,10 @@ const SEED = {
     { amt: 100, price: 0.13, cur: "BEM",  zone: "?", src: "Izero article", when: "Dec 8", verified: true },
     { amt: 100, price: 0.12, cur: "BEM",  zone: "?", src: "@zx_hey screenshot", when: "Dec 8", verified: true },
   ],
-  // daily candles, BEM per 100. Dec 7 close is implied by "up 200% in a day" (0.04 -> 0.12).
+  // daily candles, BEM per 100. Dec 8 combines the morning read (@zx_hey) with the 21:30 read (@GaiusHQ).
   candles: [
     { date: "Dec 7", open: 0.04, high: 0.05, low: 0.03, close: 0.04, note: "close implied by +200% move" },
-    { date: "Dec 8", open: 0.04, high: 0.15, low: 0.04, close: 0.12, note: "from @zx_hey screenshot" },
+    { date: "Dec 8", open: 0.04, high: 0.18, low: 0.0146, close: 0.03139, note: "morning @zx_hey + 21:30 @GaiusHQ" },
   ],
 };
 const store = {
@@ -192,9 +200,12 @@ function renderBoard() {
   const bids = store.get("bids", []);
   document.getElementById("instaSell").innerHTML = bids.length ? fmtBem(median(bids.map(b => b * 100 / 100))) : "—";
   document.getElementById("spread").textContent = "—";
-  document.getElementById("volume").textContent = SEED.volume24h.toLocaleString();
+  document.getElementById("volume").textContent = SEED.volumeBem.toLocaleString();
+  document.getElementById("volume").parentElement.querySelector(".d").textContent = "BEM view · USDT view shows " + SEED.volumeUsdt.toLocaleString() + " — views disagree";
   document.getElementById("change").innerHTML = "<b>" + SEED.change24h + "</b>";
-  document.getElementById("changeSub").textContent = "High " + SEED.high24h.toFixed(2) + " · Low " + SEED.low24h.toFixed(2) + " BEM";
+  document.getElementById("changeSub").textContent = "High " + SEED.high24h.toFixed(2) + " · Low " + SEED.low24h.toFixed(4) + " BEM · " + SEED.changeNote;
+  document.getElementById("lastTrade").innerHTML = fmtBem(SEED.lastTrade.bem);
+  document.getElementById("lastTradeSub").textContent = "≈ $" + SEED.lastTrade.usdt.toFixed(2) + " · " + SEED.lastTrade.when + " · " + SEED.lastTrade.src;
   // listings table
   const rows = ls.map(l => "<tr><td class='num'>" + l.amt + "</td><td class='num'>" + l.price + " " + l.cur +
     "</td><td class='num'>" + per100(l).toFixed(2) + " BEM</td><td>" + (l.zone || "?") + "</td><td>" +
@@ -229,7 +240,7 @@ function drawChart() {
     ctx.fillText(k.date, x, Hpx - 10); ctx.textAlign = "left";
   });
   document.getElementById("chartNote").textContent =
-    "Dec 7 close is implied by the reported +200% move (0.04 → 0.12). Dec 8 high/low/volume from @zx_hey's market screenshot. Each new verified day adds a candle.";
+    "Dec 8: opened ~0.04, ran to 0.18, crashed to 0.031 by 21:30. Morning read @zx_hey, evening read @GaiusHQ. Dec 7 close is implied by the reported +200% move. Each new verified day adds a candle.";
 }
 
 function checkAlerts(med) {
