@@ -1,0 +1,27 @@
+name: collect-market
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Poll market
+        env:
+          SUNCOWN_COOKIE: ${{ secrets.SUNCOWN_COOKIE }}
+          SUNCOWN_ZONE: ${{ secrets.SUNCOWN_ZONE }}
+        run: node collector/collector.mjs
+      - name: Commit snapshot
+        run: |
+          git config user.name "suncrown-tracker-bot"
+          git config user.email "tracker-bot@users.noreply.github.com"
+          git add data/latest.json data/history.json
+          git diff --cached --quiet || git commit -m "market snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push

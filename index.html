@@ -287,6 +287,18 @@ document.getElementById("clearAlert").addEventListener("click", () => {
   if (al.below) document.getElementById("aBelow").value = al.below;
   if (al.above) document.getElementById("aAbove").value = al.above;
   renderBoard(); drawChart();
+  // Live layer: if a collector snapshot exists (data/latest.json), use it.
+  // No snapshot -> the verified Dec 8 seed stays. Never invents a price.
+  fetch("data/latest.json", { cache: "no-store" }).then(r => {
+    if (!r.ok) return null; return r.json();
+  }).then(snap => {
+    if (!snap || !snap.lastTrade) return;
+    Object.assign(SEED, snap);
+    const badge = document.getElementById("dataBadge");
+    badge.textContent = "LIVE · UPDATED " + (snap.updatedAt || "just now");
+    badge.className = "badge ok";
+    renderBoard(); drawChart();
+  }).catch(() => {});
 })();
 </script>
 </body>

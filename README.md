@@ -25,6 +25,18 @@ Free, no-login tracker for Suncrown diamond prices. Live median price, instabuy 
 - Until the team ships a feed, this tracker runs on verified listings + player reports.
 - The Dec 7 candle close is implied by the reported +200% move (0.04 → 0.12).
 
+## How prices update
+
+- **Seed** — verified Dec 8, 2026 numbers baked into `index.html`. Always shown.
+- **Live layer** — the page fetches `data/latest.json` on load. If a snapshot
+  exists, the board switches to LIVE and shows it. No snapshot, no problem:
+  the seed stays. Nothing is ever invented.
+- **Collector** — `collector/collector.mjs` reads the game's own market
+  endpoint (`GET /api/market`, login-gated) every 10 minutes and writes
+  `data/latest.json`. See `collector/README.md`. It needs a logged-in session
+  cookie — the game has no public feed, and login needs a Cloudflare
+  Turnstile token, so the collector cannot log in by itself.
+
 ## Stack
 
 One self-contained `index.html`. No build step, no backend, no dependencies, no tracking. Works offline from `file://` or GitHub Pages.
