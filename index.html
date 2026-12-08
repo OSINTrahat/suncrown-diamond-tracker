@@ -5,55 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Suncrown Diamond Tracker — live diamond prices, no login</title>
 <meta name="description" content="Free, no-login tracker for Suncrown diamond prices: median price, spread, 24h volume, history and alerts. Every number sourced.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta property="og:title" content="Suncrown Diamond Tracker">
+<meta property="og:description" content="Live diamond prices for Suncrown. Free, no login, open source. Median price, spread, volume, history and alerts.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Suncrown Diamond Tracker">
+<meta name="twitter:description" content="Live diamond prices for Suncrown. Free, no login, open source.">
+<meta name="theme-color" content="#faf8f4">
 <style>
   :root { --ink:#1a1a1a; --muted:#6b6b6b; --line:#e5e0d8; --bg:#faf8f4; --card:#ffffff;
-          --amber:#b45309; --amber-soft:#fef3c7; --teal:#0d9488; --red:#b91c1c; --green:#15803d; }
+          --amber:#b45309; --amber-soft:#fef3c7; --teal:#0d9488; --red:#b91c1c; --green:#15803d;
+          --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 16px rgba(0,0,0,.05); }
+  [data-theme="dark"] { --ink:#f2ede6; --muted:#a39a8c; --line:#322d28; --bg:#141210; --card:#1e1b18;
+          --amber:#f59e0b; --amber-soft:#3d2c07; --teal:#2dd4bf; --red:#f87171; --green:#4ade80;
+          --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3); }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg);
          color:var(--ink); line-height:1.5; }
+  body, .card, .badge, .range-wrap, table, form, input, select, .theme-btn, canvas
+    { transition:background-color .3s ease, border-color .3s ease, color .3s ease; }
+  .range-fill { transition:width .8s cubic-bezier(.22,1,.36,1); }
+  .range-marker { transition:left .8s cubic-bezier(.22,1,.36,1); }
   .wrap { max-width:960px; margin:0 auto; padding:20px 16px 64px; }
   header { padding:18px 0 8px; }
-  h1 { font-size:34px; letter-spacing:-.5px; }
-  h1 span { color:var(--amber); }
+  .brand { display:flex; align-items:flex-start; gap:14px; }
+  .logo { flex:0 0 auto; width:52px; height:52px; margin-top:4px; }
+  .logo svg { width:100%; height:100%; display:block; }
+  .brand-text { flex:1; min-width:0; }
+  .theme-btn { flex:0 0 auto; width:40px; height:40px; margin-top:6px; border:1px solid var(--line);
+              background:var(--card); border-radius:10px; cursor:pointer; display:flex;
+              align-items:center; justify-content:center; color:var(--ink); }
+  .theme-btn svg { width:20px; height:20px; min-width:20px; flex:0 0 auto; }
+  .theme-btn .moon { display:none; }
+  [data-theme="dark"] .theme-btn .sun { display:none; }
+  [data-theme="dark"] .theme-btn .moon { display:block; }
+  h1 { font-size:34px; letter-spacing:-.5px; font-weight:800; }
+  h1 span { background:linear-gradient(135deg,#f59e0b,#b45309); -webkit-background-clip:text;
+            background-clip:text; color:transparent; }
+  [data-theme="dark"] h1 span { background:linear-gradient(135deg,#fcd34d,#f59e0b);
+            -webkit-background-clip:text; background-clip:text; color:transparent; }
   .sub { color:var(--muted); margin-top:4px; font-size:15px; }
+  .facts { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:13px; color:var(--muted); }
+  .facts b { color:var(--ink); font-weight:600; }
+  .pulse { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green);
+           margin-right:6px; animation:pulse 1.6s infinite; vertical-align:1px; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(21,128,61,.45); } 70% { box-shadow:0 0 0 7px rgba(21,128,61,0); } 100% { box-shadow:0 0 0 0 rgba(21,128,61,0); } }
+  .range-wrap { margin-top:16px; background:var(--card); border:1px solid var(--line);
+               border-radius:12px; padding:14px 16px; box-shadow:var(--shadow); }
+  .range-head { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); }
+  .range-head b { color:var(--ink); }
+  .range-track { position:relative; height:8px; border-radius:99px; background:var(--line); margin:10px 0 8px; }
+  .range-fill { position:absolute; left:0; top:0; bottom:0; border-radius:99px;
+               background:linear-gradient(90deg,var(--amber),#f59e0b); }
+  .range-marker { position:absolute; top:50%; width:16px; height:16px; border-radius:50%;
+                 background:var(--card); border:3px solid var(--amber); transform:translate(-50%,-50%); }
+  .range-labels { display:flex; justify-content:space-between; font-size:12px; color:var(--muted);
+                 font-variant-numeric:tabular-nums; }
   .badges { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
   .badge { font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px;
-           border:1px solid var(--line); background:#fff; }
+           border:1px solid var(--line); background:var(--card); }
   .badge.warn { background:var(--amber-soft); border-color:#fcd34d; color:#92400e; }
   .badge.ok { background:#ecfdf5; border-color:#86efac; color:var(--green); }
   section { margin-top:28px; }
   h2 { font-size:19px; margin-bottom:4px; }
   .hint { color:var(--muted); font-size:13px; margin-bottom:12px; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; box-shadow:var(--shadow); }
   .card .k { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
   .card .v { font-size:26px; font-weight:700; margin-top:4px; font-variant-numeric:tabular-nums; }
   .card .v small { font-size:14px; font-weight:600; color:var(--muted); }
   .card .d { font-size:12px; color:var(--muted); margin-top:2px; }
   .card .d b { color:var(--green); }
   .card.hero { border-color:#fcd34d; background:linear-gradient(180deg,#fffbeb,#fff); }
-  canvas { width:100%; height:260px; background:#fff; border:1px solid var(--line); border-radius:12px; }
-  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
-          border-radius:12px; overflow:hidden; font-size:14px; }
+  [data-theme="dark"] .card.hero { border-color:#92600a; background:linear-gradient(180deg,#2b1f08,#241a06); }
+  [data-theme="dark"] .badge.warn { color:#fcd34d; border-color:#92600a; }
+  canvas { width:100%; height:260px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
+          border-radius:12px; overflow:hidden; font-size:14px; box-shadow:var(--shadow); }
   th, td { padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); }
   th { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   tr:last-child td { border-bottom:none; }
   td.num { font-variant-numeric:tabular-nums; font-weight:600; }
   .pill { font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:#ecfdf5; color:var(--green); }
   .pill.user { background:#eff6ff; color:#1d4ed8; }
-  form { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px;
-         display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; }
+  form { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px;
+         display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; box-shadow:var(--shadow); }
   label { font-size:12px; color:var(--muted); display:block; margin-bottom:4px; }
   input, select { width:100%; padding:10px; font-size:15px; border:1px solid var(--line);
-                  border-radius:8px; background:#fff; color:var(--ink); }
+                  border-radius:8px; background:var(--card); color:var(--ink); }
   button { padding:12px 18px; font-size:15px; font-weight:700; border:none; border-radius:8px;
            background:var(--amber); color:#fff; cursor:pointer; }
-  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  button.ghost { background:var(--card); color:var(--ink); border:1px solid var(--line); }
   button:hover { opacity:.92; }
   .note { font-size:13px; color:var(--muted); margin-top:10px; }
   .alert-banner { display:none; margin-top:12px; padding:12px 16px; border-radius:12px;
                   background:#ecfdf5; border:1px solid #86efac; color:var(--green); font-weight:600; }
-  .methods { font-size:14px; color:#333; }
+  .methods { font-size:14px; color:var(--ink); }
   .methods li { margin:6px 0 6px 18px; }
   .methods a { color:var(--amber); }
   footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--line);
@@ -65,8 +113,26 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Suncrown <span>Diamond</span> Tracker</h1>
-    <p class="sub">Live diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><g stroke="#b45309" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="3" x2="32" y2="9"/><line x1="13" y1="9" x2="17" y2="14"/><line x1="51" y1="9" x2="47" y2="14"/></g><path d="M14 26 H50 L44 36 L32 56 L20 36 Z" fill="url(#lg)"/><g stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none"><line x1="14" y1="26" x2="20" y2="36"/><line x1="50" y1="26" x2="44" y2="36"/><line x1="20" y1="36" x2="44" y2="36"/><line x1="26" y1="26" x2="32" y2="36"/><line x1="38" y1="26" x2="32" y2="36"/><line x1="32" y1="36" x2="32" y2="56"/></g></svg></span>
+      <div class="brand-text">
+        <h1>Suncrown <span>Diamond</span> Tracker</h1>
+        <p class="sub">Live diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
+      </div>
+      <button id="themeToggle" class="theme-btn" aria-label="Switch theme">
+        <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>
+        <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+      </button>
+      <button id="shareBtn" class="theme-btn" aria-label="Copy tracker link" title="Copy link">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      </button>
+    </div>
+    <div class="facts">
+      <span><b>588</b> trades on day one</span>
+      <span><b>80%</b> settled in BEM</span>
+      <span>Whole market <b>≈ $87</b></span>
+      <span>Withdrawal <b>min 10 USDT / 1 BEM · 12% fee</b></span>
+    </div>
     <div class="badges">
       <span class="badge warn" id="dataBadge">DATA: SEEDED · UPDATED DEC 8, 21:30 +06</span>
       <span class="badge warn">TEAM FEED: PENDING</span>
@@ -85,6 +151,12 @@
       <div class="card"><div class="k">Spread</div><div class="v" id="spread">—</div><div class="d">Needs a bid and an ask</div></div>
       <div class="card"><div class="k">24h volume</div><div class="v" id="volume">—</div><div class="d">Diamonds traded, Dec 8</div></div>
       <div class="card"><div class="k">24h change</div><div class="v" id="change">—</div><div class="d" id="changeSub">—</div></div>
+    </div>
+    <div class="range-wrap">
+      <div class="range-head"><span>Where the last trade sits in the 24h range</span><b id="rangeNow">—</b></div>
+      <div class="range-track"><div class="range-fill" id="rangeFill"></div><div class="range-marker" id="rangeMarker"></div></div>
+      <div class="range-labels"><span id="rangeLow">—</span><span id="rangeHigh">—</span></div>
+      <div class="note" id="dqLine" style="margin:10px 0 0">—</div>
     </div>
     <div class="alert-banner" id="alertBanner"></div>
   </section>
@@ -127,6 +199,7 @@
       <div><label>Alert me when median rises above (BEM / 100)</label><input id="aAbove" type="number" min="0" step="0.01" placeholder="0.15"></div>
       <div style="align-self:end"><button type="submit">Save alert</button></div>
       <div style="align-self:end"><button type="button" class="ghost" id="clearAlert">Clear alert</button></div>
+      <div style="align-self:end"><button type="button" class="ghost" id="notifyBtn">Notify me in browser</button></div>
     </form>
     <p class="note" id="alertNote"></p>
   </section>
@@ -186,6 +259,31 @@ function median(xs) { const s = [...xs].sort((a, b) => a - b); const m = s.lengt
 function allListings() { return SEED.listings.concat(store.get("reports", [])); }
 function fmtBem(x) { return x.toFixed(2) + " BEM"; }
 function fmtUsd(x) { return "$" + (x * SEED.bemUsd).toFixed(2); }
+function relTime(iso) {
+  const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 60) return s + "s ago";
+  const m = Math.floor(s / 60);
+  if (m < 60) return m + "m ago";
+  return Math.floor(m / 60) + "h ago";
+}
+let lastLiveSnap = null;
+let lastNotified = "";
+
+// Smooth number tween: animates a board value from its previous value.
+const prevNums = {};
+function setNum(id, value, fmt) {
+  const el = document.getElementById(id);
+  const prev = prevNums[id];
+  prevNums[id] = value;
+  if (prev === undefined || prev === value || !isFinite(prev)) { el.textContent = fmt(value); return; }
+  const start = performance.now(), dur = 700;
+  (function step(now) {
+    const p = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(prev + (value - prev) * e);
+    if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
 
 function renderBoard() {
   const ls = allListings();
@@ -193,19 +291,32 @@ function renderBoard() {
   const med = median(p100);
   const asks = ls.filter(l => l.cur === "USDT" || l.cur === "BEM");
   const cheapest = asks.reduce((a, b) => per100(a) < per100(b) ? a : b);
-  document.getElementById("medianPrice").innerHTML = fmtBem(med);
+  setNum("medianPrice", med, fmtBem);
   document.getElementById("medianSub").textContent = "≈ " + fmtUsd(med) + " per 100 · median of " + ls.length + " listings";
   document.getElementById("instaBuy").innerHTML = fmtBem(per100(cheapest));
   document.getElementById("instaBuySub").textContent = "≈ " + fmtUsd(per100(cheapest)) + " · " + cheapest.amt + " @ " + cheapest.price + " " + cheapest.cur;
   const bids = store.get("bids", []);
   document.getElementById("instaSell").innerHTML = bids.length ? fmtBem(median(bids.map(b => b * 100 / 100))) : "—";
   document.getElementById("spread").textContent = "—";
-  document.getElementById("volume").textContent = SEED.volumeBem.toLocaleString();
+  setNum("volume", SEED.volumeBem, v => Math.round(v).toLocaleString());
   document.getElementById("volume").parentElement.querySelector(".d").textContent = "BEM view · USDT view shows " + SEED.volumeUsdt.toLocaleString() + " — views disagree";
   document.getElementById("change").innerHTML = "<b>" + SEED.change24h + "</b>";
   document.getElementById("changeSub").textContent = "High " + SEED.high24h.toFixed(2) + " · Low " + SEED.low24h.toFixed(4) + " BEM · " + SEED.changeNote;
-  document.getElementById("lastTrade").innerHTML = fmtBem(SEED.lastTrade.bem);
+  setNum("lastTrade", SEED.lastTrade.bem, fmtBem);
   document.getElementById("lastTradeSub").textContent = "≈ $" + SEED.lastTrade.usdt.toFixed(2) + " · " + SEED.lastTrade.when + " · " + SEED.lastTrade.src;
+  // 24h range bar: where the last trade sits between the day's low and high.
+  const lo = SEED.low24h, hi = SEED.high24h, last = SEED.lastTrade.bem;
+  const pct = hi > lo ? Math.max(0, Math.min(100, (last - lo) / (hi - lo) * 100)) : 50;
+  document.getElementById("rangeFill").style.width = pct + "%";
+  document.getElementById("rangeMarker").style.left = pct + "%";
+  document.getElementById("rangeLow").textContent = "Low " + lo.toFixed(4) + " BEM";
+  document.getElementById("rangeHigh").textContent = "High " + hi.toFixed(2) + " BEM";
+  document.getElementById("rangeNow").textContent = "Last " + fmtBem(last) + " · " + pct.toFixed(0) + "% up the range";
+  const verified = ls.filter(l => l.verified).length;
+  const reports = ls.length - verified;
+  document.getElementById("dqLine").textContent =
+    "Data quality: " + verified + " verified listings · " + reports + " player report" + (reports === 1 ? "" : "s") +
+    " · last update " + (lastLiveSnap ? relTime(lastLiveSnap.updatedAt) : SEED.lastTrade.when);
   // listings table
   const rows = ls.map(l => "<tr><td class='num'>" + l.amt + "</td><td class='num'>" + l.price + " " + l.cur +
     "</td><td class='num'>" + per100(l).toFixed(2) + " BEM</td><td>" + (l.zone || "?") + "</td><td>" +
@@ -219,24 +330,30 @@ function renderBoard() {
 function drawChart() {
   const c = document.getElementById("chart"), ctx = c.getContext("2d");
   const Wpx = c.width, Hpx = c.height, padL = 56, padR = 16, padT = 18, padB = 30;
+  const cs = getComputedStyle(document.documentElement);
+  const lineCol = (cs.getPropertyValue("--line") || "#e5e0d8").trim();
+  const mutCol = (cs.getPropertyValue("--muted") || "#6b6b6b").trim();
+  const inkCol = (cs.getPropertyValue("--ink") || "#1a1a1a").trim();
+  const upCol = (cs.getPropertyValue("--green") || "#15803d").trim();
+  const dnCol = (cs.getPropertyValue("--red") || "#b91c1c").trim();
   ctx.clearRect(0, 0, Wpx, Hpx);
-  const cs = SEED.candles;
-  const lo = Math.min(...cs.map(x => x.low)) * 0.9, hi = Math.max(...cs.map(x => x.high)) * 1.08;
-  const X = i => padL + (i + 0.5) * (Wpx - padL - padR) / cs.length;
+  const csd = SEED.candles;
+  const lo = Math.min(...csd.map(x => x.low)) * 0.9, hi = Math.max(...csd.map(x => x.high)) * 1.08;
+  const X = i => padL + (i + 0.5) * (Wpx - padL - padR) / csd.length;
   const Y = v => padT + (1 - (v - lo) / (hi - lo)) * (Hpx - padT - padB);
-  ctx.strokeStyle = "#e5e0d8"; ctx.lineWidth = 1; ctx.fillStyle = "#6b6b6b"; ctx.font = "12px sans-serif";
+  ctx.strokeStyle = lineCol; ctx.lineWidth = 1; ctx.fillStyle = mutCol; ctx.font = "12px sans-serif";
   for (let g = 0; g <= 4; g++) {
     const v = lo + (hi - lo) * g / 4, y = Y(v);
     ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(Wpx - padR, y); ctx.stroke();
     ctx.fillText(v.toFixed(2) + " BEM", 4, y + 4);
   }
-  cs.forEach((k, i) => {
+  csd.forEach((k, i) => {
     const x = X(i), up = k.close >= k.open;
-    ctx.strokeStyle = up ? "#15803d" : "#b91c1c"; ctx.fillStyle = up ? "#15803d" : "#b91c1c"; ctx.lineWidth = 2;
+    ctx.strokeStyle = up ? upCol : dnCol; ctx.fillStyle = up ? upCol : dnCol; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, Y(k.high)); ctx.lineTo(x, Y(k.low)); ctx.stroke();
     const bw = 46, yO = Y(k.open), yC = Y(k.close);
     ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(3, Math.abs(yC - yO)));
-    ctx.fillStyle = "#1a1a1a"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillStyle = inkCol; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
     ctx.fillText(k.date, x, Hpx - 10); ctx.textAlign = "left";
   });
   document.getElementById("chartNote").textContent =
@@ -251,6 +368,12 @@ function checkAlerts(med) {
   if (al.above && med > al.above) msg = "Alert: median " + fmtBem(med) + " is above your " + fmtBem(al.above) + " target.";
   banner.style.display = msg ? "block" : "none";
   banner.textContent = msg;
+  if (!msg) { lastNotified = ""; }
+  // Browser notification, once per trigger, only if the user opted in.
+  if (msg && msg !== lastNotified && store.get("notify", false) && "Notification" in window && Notification.permission === "granted") {
+    lastNotified = msg;
+    try { new Notification("Suncrown Diamond Tracker", { body: msg }); } catch (e) {}
+  }
   document.getElementById("alertNote").textContent =
     (al.below || al.above) ? "Saved alert: " + (al.below ? "below " + fmtBem(al.below) + " " : "") + (al.above ? "above " + fmtBem(al.above) : "") + " (BEM / 100). Stored in your browser only." : "No alert saved.";
 }
@@ -283,6 +406,44 @@ document.getElementById("clearAlert").addEventListener("click", () => {
   renderBoard();
 });
 (function init() {
+  // Theme (light/dark) — once only.
+  const root = document.documentElement;
+  const savedTheme = store.get("theme", null);
+  const initialTheme = savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  if (initialTheme === "dark") root.setAttribute("data-theme", "dark");
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    if (next === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    store.set("theme", next);
+    drawChart();
+  });
+  // Share: copy the tracker link.
+  const shareBtn = document.getElementById("shareBtn");
+  const shareIcon = shareBtn.innerHTML;
+  const checkIcon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  shareBtn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      shareBtn.innerHTML = checkIcon;
+      shareBtn.title = "Link copied";
+      setTimeout(() => { shareBtn.innerHTML = shareIcon; shareBtn.title = "Copy link"; }, 2000);
+    } catch (e) {
+      shareBtn.title = "Copy failed — copy the URL from the address bar";
+    }
+  });
+  // Browser notifications for price alerts (opt-in).
+  const notifyBtn = document.getElementById("notifyBtn");
+  function paintNotify() {
+    if (!("Notification" in window)) { notifyBtn.textContent = "Notifications not supported"; notifyBtn.disabled = true; return; }
+    notifyBtn.textContent = (Notification.permission === "granted" || store.get("notify", false)) ? "Notifications on" : "Notify me in browser";
+  }
+  notifyBtn.addEventListener("click", async () => {
+    if (!("Notification" in window)) return;
+    const p = await Notification.requestPermission();
+    store.set("notify", p === "granted");
+    paintNotify();
+  });
+  paintNotify();
   const al = store.get("alert", {});
   if (al.below) document.getElementById("aBelow").value = al.below;
   if (al.above) document.getElementById("aAbove").value = al.above;
@@ -292,21 +453,28 @@ document.getElementById("clearAlert").addEventListener("click", () => {
   // Re-fetches every 30s while the page is open, so an open tab updates
   // without reload.
   let lastLiveAt = "";
+  function paintLiveBadge() {
+    if (!lastLiveSnap) return;
+    const badge = document.getElementById("dataBadge");
+    badge.innerHTML = '<span class="pulse"></span>LIVE · updated ' + relTime(lastLiveSnap.updatedAt);
+    badge.className = "badge ok";
+  }
   function loadLive() {
     fetch("data/latest.json", { cache: "no-store" }).then(r => {
       if (!r.ok) return null; return r.json();
     }).then(snap => {
-      if (!snap || !snap.lastTrade || snap.updatedAt === lastLiveAt) return;
-      lastLiveAt = snap.updatedAt;
-      Object.assign(SEED, snap);
-      const badge = document.getElementById("dataBadge");
-      badge.textContent = "LIVE · UPDATED " + (snap.updatedAt || "just now");
-      badge.className = "badge ok";
-      renderBoard(); drawChart();
+      if (!snap || !snap.lastTrade) return;
+      if (snap.updatedAt !== lastLiveAt) {
+        lastLiveAt = snap.updatedAt;
+        lastLiveSnap = snap;
+        Object.assign(SEED, snap);
+        renderBoard(); drawChart();
+      }
+      paintLiveBadge();
     }).catch(() => {});
   }
   loadLive();
-  setInterval(loadLive, 30000);
+  setInterval(() => { loadLive(); paintLiveBadge(); }, 30000);
 })();
 </script>
 </body>
