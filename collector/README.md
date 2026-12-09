@@ -2,7 +2,7 @@
 
 The tracker page already knows how to read `data/latest.json`. This collector
 is what writes it. One authenticated read of the game's own market endpoint,
-every 60 seconds. Nothing else.
+every 10 seconds. Nothing else.
 
 ## The source (found Dec 9, 2026, by reading the game's public JS)
 
@@ -36,14 +36,14 @@ SUNCOWN_COOKIE="..." SUNCOWN_ZONE=2 node collector.mjs
 Loop mode (polls every `POLL_SECONDS` for `LOOP_SECONDS`):
 
 ```sh
-SUNCOWN_COOKIE="..." SUNCOWN_ZONE=2 POLL_SECONDS=60 LOOP_SECONDS=270 node collector.mjs
+SUNCOWN_COOKIE="..." SUNCOWN_ZONE=2 POLL_SECONDS=10 LOOP_SECONDS=270 node collector.mjs
 ```
 
 It writes `data/latest.json` (and appends the day candle to
 `data/history.json`). The tracker page picks the snapshot up automatically;
 without a snapshot it keeps showing the verified seed.
 
-## GitHub Actions (every 5 minutes, 60-second loop inside)
+## GitHub Actions (every 5 minutes, 10-second loop inside)
 
 `collector/collect.yml` runs the collector and commits `data/latest.json`
 back to the repo. To enable it, copy it to `.github/workflows/collect.yml`
@@ -58,7 +58,7 @@ this file lives here until then). It needs two secrets:
 
 ## Risks, stated plainly
 
-- Read-only, one GET per 60 seconds — it does not play, trade or list. It is
+- Read-only, one GET per 10 seconds — it does not play, trade or list. It is
   the same request the game client makes when you open the Market tab.
 - The game has no published rule about automated reading. An account flag is
   possible in theory, though nothing in the client suggests polling detection.

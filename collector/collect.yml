@@ -1,7 +1,7 @@
 name: collect-market
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Poll market (60s loop inside the 5-minute window)
+      - name: Poll market (10s loop inside the 5-minute window)
         env:
           SUNCOWN_COOKIE: ${{ secrets.SUNCOWN_COOKIE }}
           SUNCOWN_ZONE: ${{ secrets.SUNCOWN_ZONE }}

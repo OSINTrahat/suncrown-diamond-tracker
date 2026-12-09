@@ -80,6 +80,10 @@
   .card.hero { border-color:#fcd34d; background:linear-gradient(180deg,#fffbeb,#fff); }
   [data-theme="dark"] .card.hero { border-color:#92600a; background:linear-gradient(180deg,#2b1f08,#241a06); }
   [data-theme="dark"] .badge.warn { color:#fcd34d; border-color:#92600a; }
+  [data-theme="dark"] .badge.ok { background:#052e16; border-color:#166534; }
+  [data-theme="dark"] .alert-banner { background:#052e16; border-color:#166534; }
+  [data-theme="dark"] .pill { background:#052e16; }
+  [data-theme="dark"] .pill.user { background:#172554; color:#93c5fd; }
   canvas { width:100%; height:260px; background:var(--card); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); }
   table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line);
           border-radius:12px; overflow:hidden; font-size:14px; box-shadow:var(--shadow); }
@@ -117,7 +121,7 @@
       <span class="logo" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#b45309"/></linearGradient></defs><g stroke="#b45309" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="3" x2="32" y2="9"/><line x1="13" y1="9" x2="17" y2="14"/><line x1="51" y1="9" x2="47" y2="14"/></g><path d="M14 26 H50 L44 36 L32 56 L20 36 Z" fill="url(#lg)"/><g stroke="#fff" stroke-opacity=".45" stroke-width="1.6" fill="none"><line x1="14" y1="26" x2="20" y2="36"/><line x1="50" y1="26" x2="44" y2="36"/><line x1="20" y1="36" x2="44" y2="36"/><line x1="26" y1="26" x2="32" y2="36"/><line x1="38" y1="26" x2="32" y2="36"/><line x1="32" y1="36" x2="32" y2="56"/></g></svg></span>
       <div class="brand-text">
         <h1>Suncrown <span>Diamond</span> Tracker</h1>
-        <p class="sub">Live diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
+        <p class="sub">Diamond prices for Suncrown (Blazing Sun Royal City). Free. No login. Open source. Every number sourced, nothing invented.</p>
       </div>
       <button id="themeToggle" class="theme-btn" aria-label="Switch theme">
         <svg class="sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/></svg>
@@ -179,11 +183,12 @@
 
   <section>
     <h2>Report a price</h2>
-    <p class="hint">Saw a listing in the game? Add it. It is stored in your browser and included in the median on this page. Export the reports as JSON to send to the collector.</p>
+    <p class="hint">Saw a listing in the game? Add it — an ask if you are selling, a bid if you are buying. Stored in your browser and included in the median (asks) or instasell (bids) on this page. Export the reports as JSON to send to the collector.</p>
     <form id="reportForm">
       <div><label>Diamonds</label><input id="fAmt" type="number" min="1" value="100" required></div>
       <div><label>Price</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="0.12" required></div>
       <div><label>Currency</label><select id="fCur"><option value="BEM">BEM</option><option value="USDT">USDT</option></select></div>
+      <div><label>Type</label><select id="fType"><option value="ask">Ask · selling</option><option value="bid">Bid · buying</option></select></div>
       <div><label>Zone</label><select id="fZone"><option value="?">Unknown</option><option value="1">Zone 1</option><option value="2">Zone 2</option></select></div>
       <div style="align-self:end"><button type="submit">Add report</button></div>
       <div style="align-self:end"><button type="button" class="ghost" id="exportBtn">Export reports (JSON)</button></div>
@@ -207,12 +212,12 @@
   <section>
     <h2>Method &amp; sources</h2>
     <ul class="methods">
-      <li><b>Median, not one listing.</b> The price is the median of all listings. One low listing never sets the price. A median needs at least 3 listings; with fewer, the board shows the range instead.</li>
+      <li><b>Median, not one listing.</b> The price is the median of all listings on the page. One low listing never sets the price — the median resists outliers.</li>
       <li><b>BEM → USD uses the source's own conversion.</b> Izero's article: 100 diamonds = 0.12 BEM ≈ $0.80, so 1 BEM ≈ $6.67 on Dec 8. No separate BEM price feed is assumed.</li>
       <li><b>Sources (all Dec 8, 2026):</b> <a href="https://x.com/zx_hey/status/2129979253546696857" target="_blank" rel="noopener">@zx_hey market screenshot</a> (morning: 24h volume 5,455, high 0.15 BEM, low 0.04 BEM, +200% in a day) · <a href="https://x.com/GaiusHQ/status/2130324052455698650" target="_blank" rel="noopener">@GaiusHQ, 21:30 +06</a> (last 0.03139 BEM / 0.1988 USDT, −79.67%, volume 44,469 BEM view / 86,659 USDT view, high 0.18, low 0.01462; whole market ≈ $87) · <a href="https://x.com/Izero_313/status/2130257113809383847" target="_blank" rel="noopener">Izero's article</a> (100 = 0.12 BEM ≈ $0.80; listings 100 @ 0.80 USDT, 0.90 USDT, 0.13 BEM).</li>
       <li><b>Withdrawal (verified Dec 8, 21:30):</b> min 10 USDT or 1 BEM, 12% fee, manual review up to 24h. The market itself is tiny — the whole player market came to about $87.</li>
       <li><b>Conflicts preserved, not smoothed.</b> The game's BEM and USDT views show different 24h volumes (44,469 vs 86,659). One USDT candle shows a 179 high that matches nothing else — treated as an outlier, not used. The morning read was +200%, the day ended −80%.</li>
-      <li><b>Honest limits.</b> No public market feed exists — the market lives on the game server. Zone split and market fee are still unverified. Until the team ships a feed, this tracker runs on verified listings + player reports.</li>
+      <li><b>Honest limits.</b> No public market feed exists — the market lives on the game server behind login. The collector reads the game's own market endpoint with a logged-in session (see the repo); until it runs, this tracker shows verified listings + player reports. Zone split and market fee are still unverified.</li>
     </ul>
   </section>
 
@@ -260,11 +265,39 @@ function allListings() { return SEED.listings.concat(store.get("reports", [])); 
 function fmtBem(x) { return x.toFixed(2) + " BEM"; }
 function fmtUsd(x) { return "$" + (x * SEED.bemUsd).toFixed(2); }
 function relTime(iso) {
-  const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  const t = new Date(iso).getTime();
+  if (!isFinite(t)) return "just now";
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
   if (s < 60) return s + "s ago";
   const m = Math.floor(s / 60);
   if (m < 60) return m + "m ago";
   return Math.floor(m / 60) + "h ago";
+}
+// Validate a collector snapshot before it touches the board. The game's real
+// /api/market shape is still unconfirmed, so anything malformed is dropped
+// instead of breaking the page. Returns a clean snapshot or null.
+function validSnap(snap) {
+  if (!snap || typeof snap !== "object") return null;
+  const lt = snap.lastTrade;
+  if (!lt || !isFinite(+lt.bem) || !isFinite(+lt.usdt)) return null;
+  const clean = { lastTrade: { bem: +lt.bem, usdt: +lt.usdt,
+    when: typeof lt.when === "string" ? lt.when : "just now",
+    src: typeof lt.src === "string" ? lt.src : "game API" } };
+  for (const k of ["volumeBem", "volumeUsdt", "high24h", "low24h"])
+    if (isFinite(+snap[k])) clean[k] = +snap[k];
+  if (typeof snap.change24h === "number" && isFinite(snap.change24h))
+    clean.change24h = (snap.change24h > 0 ? "+" : "") + snap.change24h.toFixed(2) + "%";
+  else if (typeof snap.change24h === "string") clean.change24h = snap.change24h;
+  if (Array.isArray(snap.candles) && snap.candles.length) {
+    // Daily candles only ("Dec 9" shape). The API also serves intraday
+    // intervals (15m/1h/4h) — those are not this chart and are dropped.
+    const ok = snap.candles.filter(c => c && typeof c === "object" &&
+      typeof c.date === "string" && /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2}$/.test(c.date) &&
+      ["open", "high", "low", "close"].every(f => isFinite(+c[f])));
+    if (ok.length) clean.candles = ok.map(c => ({ date: c.date, open: +c.open, high: +c.high, low: +c.low, close: +c.close }));
+  }
+  if (!isNaN(Date.parse(snap.updatedAt))) clean.updatedAt = snap.updatedAt;
+  return clean;
 }
 let lastLiveSnap = null;
 let lastNotified = "";
@@ -296,8 +329,13 @@ function renderBoard() {
   document.getElementById("instaBuy").innerHTML = fmtBem(per100(cheapest));
   document.getElementById("instaBuySub").textContent = "≈ " + fmtUsd(per100(cheapest)) + " · " + cheapest.amt + " @ " + cheapest.price + " " + cheapest.cur;
   const bids = store.get("bids", []);
-  document.getElementById("instaSell").innerHTML = bids.length ? fmtBem(median(bids.map(b => b * 100 / 100))) : "—";
-  document.getElementById("spread").textContent = "—";
+  const bestBid = bids.length ? Math.max(...bids) : null;
+  document.getElementById("instaSell").innerHTML = bestBid !== null ? fmtBem(bestBid) : "—";
+  document.getElementById("instaSell").parentElement.querySelector(".d").textContent =
+    bestBid !== null ? "Highest of " + bids.length + " bid" + (bids.length === 1 ? "" : "s") + " · your browser only" : "No bids reported yet";
+  document.getElementById("spread").textContent = bestBid !== null ? fmtBem(per100(cheapest) - bestBid) : "—";
+  document.getElementById("spread").parentElement.querySelector(".d").textContent =
+    bestBid !== null ? "Ask minus bid" : "Needs a bid and an ask";
   setNum("volume", SEED.volumeBem, v => Math.round(v).toLocaleString());
   document.getElementById("volume").parentElement.querySelector(".d").textContent = "BEM view · USDT view shows " + SEED.volumeUsdt.toLocaleString() + " — views disagree";
   document.getElementById("change").innerHTML = "<b>" + SEED.change24h + "</b>";
@@ -382,15 +420,23 @@ document.getElementById("reportForm").addEventListener("submit", e => {
   e.preventDefault();
   const amt = +document.getElementById("fAmt").value, price = +document.getElementById("fPrice").value;
   const cur = document.getElementById("fCur").value, zone = document.getElementById("fZone").value;
+  const type = document.getElementById("fType").value;
   if (!amt || !price) return;
-  const reps = store.get("reports", []);
-  reps.push({ amt, price, cur, zone, src: "player report (this browser)", when: "just now", verified: false });
-  store.set("reports", reps);
+  if (type === "bid") {
+    const bids = store.get("bids", []);
+    bids.push(per100({ amt, price, cur }));
+    store.set("bids", bids);
+    document.getElementById("reportNote").textContent = "Bid added. Instasell now shows the highest bid. Bids are stored in your browser only.";
+  } else {
+    const reps = store.get("reports", []);
+    reps.push({ amt, price, cur, zone, src: "player report (this browser)", when: "just now", verified: false });
+    store.set("reports", reps);
+    document.getElementById("reportNote").textContent = "Added. The median now includes your report. Export the JSON to send it to the collector.";
+  }
   renderBoard();
-  document.getElementById("reportNote").textContent = "Added. The median now includes your report. Export the JSON to send it to the collector.";
 });
 document.getElementById("exportBtn").addEventListener("click", () => {
-  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), reports: store.get("reports", []) }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), reports: store.get("reports", []), bids: store.get("bids", []) }, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = "suncrown-diamond-reports.json"; a.click();
 });
@@ -411,10 +457,16 @@ document.getElementById("clearAlert").addEventListener("click", () => {
   const savedTheme = store.get("theme", null);
   const initialTheme = savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   if (initialTheme === "dark") root.setAttribute("data-theme", "dark");
+  function paintThemeColor() {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.content = root.getAttribute("data-theme") === "dark" ? "#141210" : "#faf8f4";
+  }
+  paintThemeColor();
   document.getElementById("themeToggle").addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     if (next === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
     store.set("theme", next);
+    paintThemeColor();
     drawChart();
   });
   // Share: copy the tracker link.
@@ -463,11 +515,19 @@ document.getElementById("clearAlert").addEventListener("click", () => {
     fetch("data/latest.json", { cache: "no-store" }).then(r => {
       if (!r.ok) return null; return r.json();
     }).then(snap => {
-      if (!snap || !snap.lastTrade) return;
-      if (snap.updatedAt !== lastLiveAt) {
-        lastLiveAt = snap.updatedAt;
-        lastLiveSnap = snap;
-        Object.assign(SEED, snap);
+      const clean = validSnap(snap);
+      if (!clean) return;
+      if (!clean.updatedAt) clean.updatedAt = lastLiveAt || new Date().toISOString();
+      if (clean.updatedAt !== lastLiveAt) {
+        lastLiveAt = clean.updatedAt;
+        lastLiveSnap = clean;
+        // Merge daily candles into history by date — a snapshot never wipes
+        // the verified Dec 7/8 candles.
+        if (clean.candles) {
+          const have = new Set(SEED.candles.map(c => c.date));
+          clean.candles = SEED.candles.concat(clean.candles.filter(c => !have.has(c.date)));
+        }
+        Object.assign(SEED, clean);
         renderBoard(); drawChart();
       }
       paintLiveBadge();
